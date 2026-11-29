@@ -142,11 +142,12 @@ object ReproducibleBuildsPlugin extends AutoPlugin {
     reproducibleBuildsStrip := true,
     reproducibleBuildsCertification := Def.uncached(ourCertificationFile.value),
     ReproducibleBuilds / artifact := {
-      val name =
-        if (sbtPlugin.value)
-          s"${reproducibleBuildsPackageName.value}_${scalaBinaryVersion.value}_${(pluginCrossBuild / sbtBinaryVersion).value}"
-        else
-          reproducibleBuildsPackageName.value
+      // this should _probably_ really happen in UrlUtils, but works for now:
+      val name = if (sbtPlugin.value && (pluginCrossBuild / sbtBinaryVersion).value.startsWith("1")) {
+        s"${reproducibleBuildsPackageName.value}_${scalaBinaryVersion.value}_${(pluginCrossBuild / sbtBinaryVersion).value}"
+      } else {
+        reproducibleBuildsPackageName.value
+      }
       Artifact(name, "buildinfo", "buildinfo")
     },
     packagedArtifacts ++= Def.uncached {

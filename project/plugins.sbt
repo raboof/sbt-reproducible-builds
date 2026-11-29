@@ -1,7 +1,7 @@
 addSbtPlugin("com.github.sbt" % "sbt-ci-release" % "1.12.1")
 
 resolvers += Resolver.sonatypeCentralSnapshots
-addSbtPlugin("net.bzzt" % "sbt-reproducible-builds" % "0.35+26-71db3d26-SNAPSHOT")
+addSbtPlugin("net.bzzt" % "sbt-reproducible-builds" % "0.35+28-30729326-SNAPSHOT")
 
 addSbtPlugin("org.scalameta" % "sbt-scalafmt" % "2.6.2")
 

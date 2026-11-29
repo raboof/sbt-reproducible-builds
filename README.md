@@ -31,7 +31,7 @@ sbt2 builds, but more testing is needed, and specific bug reports welcome.
 Then add to your `project/plugins.sbt`:
 
 ```
-addSbtPlugin("net.bzzt" % "sbt-reproducible-builds" % "0.33")
+addSbtPlugin("net.bzzt" % "sbt-reproducible-builds" % "0.36")
 ```
 
 And to `build.sbt`:

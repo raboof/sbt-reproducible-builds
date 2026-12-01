@@ -30,7 +30,7 @@ object AssemblyHelpers {
   val settings: Seq[Setting[_]] =
     Seq(
       assembly := {
-        if (!reproducibleBuildsStrip.value) {
+        if (!reproducibleBuildsStrip.?.value.getOrElse(true)) {
           assembly.value
         } else {
           val log = streams.value.log

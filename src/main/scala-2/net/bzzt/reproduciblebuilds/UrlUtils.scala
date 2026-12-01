@@ -29,10 +29,14 @@ object UrlUtils {
   ): String = {
     import scala.collection.JavaConverters._
     val extraArtifactAttributes = null
+    val module =
+      if (info.sbtPlugin && info.sbtVersion.startsWith("3"))
+        info.packageName + "_sbt2_3"
+      else info.packageName
     IvyPatternHelper.substitute(
       pattern,
       info.organization,
-      info.packageName,
+      module,
       info.version,
       info.packageName,
       `type`,

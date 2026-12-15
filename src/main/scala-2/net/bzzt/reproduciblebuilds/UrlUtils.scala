@@ -20,46 +20,34 @@ import org.apache.ivy.core.IvyPatternHelper
 import sbt._
 
 object UrlUtils {
-  private def substitute(pattern: String,
-                         info: SubstituteInfo,
-                         `type`: String,
-                         ext: String,
-                         conf: String,
-                         extraModuleAttributes: Map[String, String]
-  ): String = {
+  private def substitutePattern(pattern: String,
+                                `type`: String,
+                                ext: String,
+                                classifier: Option[String],
+                                info: SubstituteInfo
+  ) = {
+    val conf = Compile.name
+
+    val attributes = classifier match {
+      case Some(classifier) =>
+        info.attributes + ("classifier" -> classifier)
+      case None =>
+        info.attributes
+    }
+
     import scala.collection.JavaConverters._
     val extraArtifactAttributes = null
-    val module =
-      if (info.sbtPlugin && info.sbtVersion.startsWith("3"))
-        info.packageName + "_sbt2_3"
-      else info.packageName
     IvyPatternHelper.substitute(
       pattern,
       info.organization,
-      module,
+      info.module,
       info.version,
-      info.packageName,
+      info.module,
       `type`,
       ext,
       conf,
-      extraModuleAttributes.asJava,
+      attributes.asJava,
       extraArtifactAttributes
-    )
-  }
-
-  private def substitutePattern(pattern: String, ext: String, classifier: Option[String], info: SubstituteInfo) = {
-    val extraModuleAttributes =
-      (if (info.crossPaths) Map("scalaVersion" -> info.scalaBinaryVersion) else Map.empty) ++
-        (if (info.sbtPlugin) Map("sbtVersion" -> info.sbtVersion) else Map.empty) ++
-        (classifier.map(c => ("classifier", c)).toMap)
-
-    substitute(
-      pattern,
-      info,
-      ext,
-      ext,
-      Compile.name,
-      extraModuleAttributes
     )
   }
 
@@ -81,7 +69,7 @@ object UrlUtils {
           repository.root,
           "[organisation]/[module](_[scalaVersion])(_[sbtVersion])/[revision]/[artifact](_[scalaVersion])(_[sbtVersion])-[revision](-[classifier]).[ext]"
         )
-        substitutePattern(pattern, ext, classifier, info)
+        substitutePattern(pattern, `type`, ext, classifier, info)
       case repository: PatternsBasedRepository =>
         val pattern = repository.patterns.artifactPatterns.headOption
           .orElse(
@@ -90,7 +78,7 @@ object UrlUtils {
           .getOrElse(
             throw new IllegalArgumentException("Expected at least a single artifact pattern")
           )
-        substitutePattern(pattern, ext, classifier, info)
+        substitutePattern(pattern, `type`, ext, classifier, info)
       case _: ChainedResolver =>
         throw new IllegalArgumentException("Not yet implemented")
 

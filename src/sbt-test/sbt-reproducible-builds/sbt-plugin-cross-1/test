@@ -1,0 +1,3 @@
+> package
+$ exists target/**/stripped/my-cross-sbt-plugin-0.1.0-SNAPSHOT.jar
+> +reproducibleBuildsCheck

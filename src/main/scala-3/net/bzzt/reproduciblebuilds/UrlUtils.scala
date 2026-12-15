@@ -31,16 +31,6 @@ object UrlUtils {
     repo.patterns.artifactPatterns.headOption.exists: pat =>
       pat.contains("[organisation]") && !pat.trim.startsWith("http")
 
-  private def mavenModuleArtifactId(
-      moduleName: String,
-      info: SubstituteInfo
-  ): String =
-    val suffix = Vector(
-      Option.when(info.crossPaths)(info.scalaBinaryVersion),
-      Option.when(info.sbtPlugin)(info.sbtVersion)
-    ).flatten.map("_" + _).mkString
-    if suffix.isEmpty || moduleName.endsWith(suffix) then moduleName else moduleName + suffix
-
   // loosely based on sbt's GenericPublisher.publish 89
   def artifactUrl(target: Resolver,
                   `type`: String,
@@ -246,7 +236,7 @@ object UrlUtils {
   private def ivylessMavenFile(info: SubstituteInfo, repoBase: File, extension: String, classifier: Option[String]) =
     if repoBase == null then throw new IllegalArgumentException("repoBase must not be null")
     val groupId = info.organization
-    val artifactId = mavenModuleArtifactId(info.packageName, info)
+    val artifactId = mavenModuleArtifactId(info.module, info)
     val version = info.version
     val groupPath = groupId.replace('.', '/')
     val versionDir = new File(repoBase, s"$groupPath/$artifactId/$version")
@@ -264,12 +254,23 @@ object UrlUtils {
   // loosely based on sbt's ivylessPublishMavenToUrl 649
   private def ivylessMaven(info: SubstituteInfo, baseUrl: String, extension: String, classifier: Option[String]) = {
     val base = baseUrl.stripSuffix("/") + "/"
-    val artifactId = mavenModuleArtifactId(info.packageName, info)
+    val artifactId = mavenModuleArtifactId(info.module, info)
     val fileVersion = Option.when(info.version.endsWith("-SNAPSHOT"))(classifier).flatten.getOrElse(info.version)
     val path =
       mavenArtifact(info, artifactId, fileVersion, extension, classifier, Some(p => mavenModuleArtifactId(p, info)))
     base + path
   }
+
+  // 811
+  private def mavenModuleArtifactId(
+      moduleName: String,
+      info: SubstituteInfo
+  ): String =
+    val suffix = Vector(
+      info.attributes.get("scalaVersion"),
+      info.attributes.get("sbtVersion")
+    ).flatten.map("_" + _).mkString
+    if suffix.isEmpty || moduleName.endsWith(suffix) then moduleName else moduleName + suffix
 
   // 821
   private def mavenLayoutPath(
@@ -294,7 +295,7 @@ object UrlUtils {
                             classifier: Option[String],
                             artifactNameCross: Option[String => String]
   ): String =
-    val artifactName = artifactNameCross.fold(info.packageName)(_(info.packageName))
+    val artifactName = artifactNameCross.fold(info.module)(_(info.module))
     mavenLayoutPath(
       info.organization,
       moduleArtifactId,

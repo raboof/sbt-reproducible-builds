@@ -24,4 +24,18 @@ case class SubstituteInfo(
     sbtPlugin: Boolean,
     scalaBinaryVersion: String,
     sbtVersion: String
-)
+) {
+  def module: String =
+    // TODO this should likely be more fine-grained
+    // and take into account the classifier
+    if (sbtPlugin && sbtVersion.startsWith("2"))
+      packageName + "_sbt2_3"
+    else
+      packageName
+  def attributes: Map[String, String] =
+    if (sbtPlugin && sbtVersion.startsWith("2"))
+      Map.empty
+    else
+      (if (crossPaths) Map("scalaVersion" -> scalaBinaryVersion) else Map.empty) ++
+        (if (sbtPlugin) Map("sbtVersion" -> sbtVersion) else Map.empty)
+}
